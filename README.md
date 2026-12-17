@@ -163,7 +163,6 @@ ai-text-detection-benchmark/
 ├── logs/                               # Validation histories and test_evaluation_results.{json,csv}
 ├── figures/                            # SVG banner, light/dark benchmark charts, confusion matrices
 ├── report.pdf                          # 9-page compiled technical report
-├── report_src.html                     # Report HTML source
 ├── build_report.py                     # Headless Chrome/Edge PDF build script
 └── requirements.txt                    # Python dependencies
 ```

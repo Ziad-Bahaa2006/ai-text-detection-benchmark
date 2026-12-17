@@ -14,5 +14,6 @@ checkpoints/*.pt
 data/hc3_all.jsonl
 data/processed/*.parquet
 
-# Local assignment specification PDF
+# Local assignment specification PDF & report HTML source
 DL_Final_Project_2.pdf
+*.html
