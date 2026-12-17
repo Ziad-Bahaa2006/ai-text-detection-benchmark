@@ -1,0 +1,90 @@
+[
+  {
+    "Model": "RNN",
+    "Variant": "raw",
+    "Accuracy": 0.9301,
+    "Precision": 0.9395,
+    "Recall": 0.9194,
+    "Specificity": 0.9408,
+    "F1-score": 0.9294,
+    "Inference Time (s)": 1.58,
+    "ms / sample": 0.166
+  },
+  {
+    "Model": "RNN",
+    "Variant": "preprocessed",
+    "Accuracy": 0.915,
+    "Precision": 0.9004,
+    "Recall": 0.9333,
+    "Specificity": 0.8968,
+    "F1-score": 0.9165,
+    "Inference Time (s)": 0.79,
+    "ms / sample": 0.083
+  },
+  {
+    "Model": "LSTM",
+    "Variant": "raw",
+    "Accuracy": 0.9822,
+    "Precision": 0.975,
+    "Recall": 0.9897,
+    "Specificity": 0.9746,
+    "F1-score": 0.9823,
+    "Inference Time (s)": 0.88,
+    "ms / sample": 0.093
+  },
+  {
+    "Model": "LSTM",
+    "Variant": "preprocessed",
+    "Accuracy": 0.952,
+    "Precision": 0.955,
+    "Recall": 0.9486,
+    "Specificity": 0.9553,
+    "F1-score": 0.9518,
+    "Inference Time (s)": 0.8,
+    "ms / sample": 0.084
+  },
+  {
+    "Model": "BERT",
+    "Variant": "raw",
+    "Accuracy": 0.9935,
+    "Precision": 0.9886,
+    "Recall": 0.9985,
+    "Specificity": 0.9885,
+    "F1-score": 0.9935,
+    "Inference Time (s)": 18.67,
+    "ms / sample": 1.959
+  },
+  {
+    "Model": "BERT",
+    "Variant": "preprocessed",
+    "Accuracy": 0.9714,
+    "Precision": 0.9499,
+    "Recall": 0.9952,
+    "Specificity": 0.9475,
+    "F1-score": 0.972,
+    "Inference Time (s)": 17.36,
+    "ms / sample": 1.821
+  },
+  {
+    "Model": "ROBERTA",
+    "Variant": "raw",
+    "Accuracy": 0.9992,
+    "Precision": 0.9985,
+    "Recall": 0.9998,
+    "Specificity": 0.9985,
+    "F1-score": 0.9992,
+    "Inference Time (s)": 18.2,
+    "ms / sample": 1.91
+  },
+  {
+    "Model": "ROBERTA",
+    "Variant": "preprocessed",
+    "Accuracy": 0.9758,
+    "Precision": 0.9642,
+    "Recall": 0.9883,
+    "Specificity": 0.9633,
+    "F1-score": 0.9761,
+    "Inference Time (s)": 16.96,
+    "ms / sample": 1.779
+  }
+]

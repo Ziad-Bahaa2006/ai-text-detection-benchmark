@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI-Generated vs. Human-Written Text Detection — Technical Report</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 17mm 17mm 17mm;
+      @top-right {
+        content: "AI-Generated vs. Human-Written Text Detection";
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 8.5pt;
+        color: #57606a;
+      }
+      @bottom-center {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 8.5pt;
+        color: #57606a;
+      }
+    }
+
+    @page :first {
+      @top-right { content: normal; }
+      @bottom-center { content: normal; }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #1f2328;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 9.8pt;
+      line-height: 1.42;
+    }
+
+    /* Cover Page */
+    .cover-page {
+      page-break-after: always;
+      padding-top: 12mm;
+    }
+
+    .cover-institution {
+      font-size: 11pt;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
+    }
+
+    .cover-course {
+      font-size: 10.5pt;
+      color: #475569;
+      margin-bottom: 24px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid #1b365d;
+    }
+
+    .cover-title {
+      font-size: 21pt;
+      line-height: 1.25;
+      color: #1b365d;
+      margin: 18px 0 8px 0;
+      font-weight: bold;
+    }
+
+    .cover-subtitle {
+      font-size: 13pt;
+      color: #334155;
+      margin: 0 0 24px 0;
+      font-weight: normal;
+    }
+
+    .meta-grid {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 22px;
+      font-size: 9.5pt;
+    }
+
+    .meta-grid td {
+      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .meta-grid td.meta-label {
+      width: 28%;
+      background: #f8fafc;
+      font-weight: bold;
+      color: #1b365d;
+    }
+
+    .cover-section-label {
+      font-size: 11pt;
+      color: #1b365d;
+      font-weight: bold;
+      margin: 18px 0 8px 0;
+    }
+
+    .abstract-box {
+      border: 1px solid #cbd5e1;
+      padding: 12px 14px;
+      background: #ffffff;
+      font-size: 9.6pt;
+      line-height: 1.48;
+      margin-top: 8px;
+    }
+
+    /* Headings & Text */
+    h2 {
+      font-size: 13pt;
+      color: #1b365d;
+      margin: 18px 0 8px 0;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #cbd5e1;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 10.8pt;
+      color: #1e293b;
+      margin: 12px 0 5px 0;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 8px 0;
+      text-align: justify;
+    }
+
+    ul {
+      margin: 4px 0 9px 18px;
+      padding: 0;
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.8pt;
+      background: #f4f6f8;
+      padding: 1px 3px;
+      border-radius: 2px;
+    }
+
+    /* Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 5px 0 10px 0;
+      font-size: 8.4pt;
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+    }
+
+    table.data-table thead {
+      display: table-header-group;
+    }
+
+    table.data-table tr {
+      break-inside: avoid;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 5.5px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.data-table th {
+      background: #f1f5f9;
+      color: #1b365d;
+      font-weight: bold;
+    }
+
+    table.data-table td.num,
+    table.data-table th.num,
+    table.data-table td.nowrap,
+    table.data-table th.nowrap {
+      white-space: nowrap;
+    }
+
+    table.data-table td.num,
+    table.data-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-caption {
+      font-size: 8.8pt;
+      color: #334155;
+      font-weight: bold;
+      margin: 8px 0 3px 0;
+      break-after: avoid;
+    }
+
+    table.data-table tr.selected-row {
+      background: #f8fafc;
+      font-weight: bold;
+    }
+
+    table.data-table tr.placeholder-row td {
+      background: #fffbeb;
+      color: #92400e;
+      font-style: italic;
+    }
+
+    /* Figures */
+    figure {
+      margin: 10px 0 12px 0;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    figure img {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #e2e8f0;
+      padding: 2px;
+      background: #ffffff;
+    }
+
+    figcaption {
+      font-size: 8.8pt;
+      color: #475569;
+      margin-top: 4px;
+      text-align: center;
+      font-style: italic;
+    }
+
+    .two-col-tables {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      break-inside: avoid;
+    }
+
+    .two-col-tables > div {
+      flex: 1;
+    }
+
+    .quote-list {
+      font-size: 8.8pt;
+      margin: 6px 0 10px 0;
+      padding-left: 16px;
+    }
+
+    .quote-list li {
+      margin-bottom: 5px;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== COVER PAGE ==================== -->
+  <div class="cover-page">
+    <div class="cover-institution">Alexandria National University</div>
+    <div class="cover-course">Faculty of Computers and Data Science &mdash; Data Science and AI Program</div>
+
+    <h1 class="cover-title">AI-Generated vs. Human-Written Text Detection</h1>
+    <div class="cover-subtitle">Deep Learning Final Project 2 &mdash; Technical Report</div>
+
+    <table class="meta-grid">
+      <tr>
+        <td class="meta-label">Dataset</td>
+        <td>English HC3 (<code>Hello-SimpleAI/HC3</code>, <code>data/hc3_all.jsonl</code>)</td>
+      </tr>
+      <tr>
+        <td class="meta-label">Models Evaluated</td>
+        <td>RNN (scratch), LSTM (scratch), BERT (<code>bert-base-uncased</code>), RoBERTa (<code>roberta-base</code>)</td>
+      </tr>
+      <tr>
+        <td class="meta-label">Hardware &amp; Precision</td>
+        <td>Google Colab Tesla T4 GPU (CUDA); PyTorch AMP (FP16) for Transformers</td>
+      </tr>
+      <tr>
+        <td class="meta-label">Reproducibility</td>
+        <td>Fixed random seed <code>SEED = 42</code> across splitting, training, and evaluation</td>
+      </tr>
+      <tr>
+        <td class="meta-label">Submission Date</td>
+        <td>December 19, 2026</td>
+      </tr>
+    </table>
+
+    <!-- EDIT TEAM MEMBERS BELOW: Replace [Member 6 Full Name] and [ID] and remove class="placeholder-row" once confirmed -->
+    <div class="cover-section-label">Team Members</div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th style="width: 30%;">Student ID</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ziad Bahaa El-Regeily</td>
+          <td>2405720</td>
+        </tr>
+        <tr>
+          <td>Tarek Amr Mahmoud Gabr</td>
+          <td>2405714</td>
+        </tr>
+        <tr>
+          <td>Mohamed Ahmed El-Mesarea</td>
+          <td>2405727</td>
+        </tr>
+        <tr>
+          <td>Mariam Gerges Hakim</td>
+          <td>2305397</td>
+        </tr>
+        <tr>
+          <td>Menna Allah Yasser Abdelmoneim</td>
+          <td>2305399</td>
+        </tr>
+        <tr class="placeholder-row">
+          <td>---------</td>
+          <td>----</td>
+        </tr>
+      </tbody>
+    </table>
+    <!-- END TEAM MEMBERS TABLE -->
+
+    <div class="cover-section-label">Abstract</div>
+    <div class="abstract-box">
+      This report presents a reproducible binary classification study comparing recurrent neural networks trained from scratch (RNN and LSTM) against pretrained transformer encoders (<code>bert-base-uncased</code> and <code>roberta-base</code>) for distinguishing human-written answers from ChatGPT-generated text on the English HC3 dataset. Using a duplicate-aware, source-stratified 70/10/20 split by question (47,730 balanced answers from 23,865 eligible questions), we conduct controlled validation experiments across text preprocessing, learning rates, dropout, frozen vs. fine-tuned encoder layers, and classification head depth. On the untouched test split (9,532 samples, threshold 0.5), fine-tuned <code>roberta-base</code> on raw text achieves the highest performance with 99.92% accuracy and 0.9992 F1-score, followed by <code>bert-base-uncased</code> (99.35% accuracy) and scratch LSTM (98.22% accuracy). Removing punctuation, stopwords, and capitalization consistently reduces test accuracy across all four architectures by 1.51 to 3.02 percentage points. We conclude with error analysis across sources and lengths, speed-accuracy trade-offs, and a discussion of out-of-distribution generalization limits.
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 1 ==================== -->
+  <h2>1. Problem Overview and Dataset Summary</h2>
+  <p>
+    Detecting whether a passage was written by a human or generated by a large language model (LLM) is framed as a binary text classification problem, where human text is labeled <code>0</code> and AI-generated text is labeled <code>1</code>. All experiments use the English Human ChatGPT Comparison Corpus (<code>data/hc3_all.jsonl</code>), which pairs questions from five domains with human answers and ChatGPT responses.
+  </p>
+
+  <h3>1.1 Filtering, Exploratory Analysis, and Split Integrity</h3>
+  <p>
+    Reading <code>data/hc3_all.jsonl</code> line by line yielded 24,322 entries. Exactly 457 entries lacked a nonempty ChatGPT answer and were skipped, leaving 23,865 eligible questions. Selecting the first nonempty human answer and the first nonempty ChatGPT answer per eligible question produced a balanced corpus of 47,730 labeled texts (23,865 human and 23,865 AI).
+  </p>
+  <p>
+    The question distribution across the five sources is uneven: <code>reddit_eli5</code> accounts for 16,657 questions (69.80%), followed by <code>finance</code> with 3,933 (16.48%), <code>medicine</code> with 1,246 (5.22%), <code>open_qa</code> with 1,187 (4.97%), and <code>wiki_csai</code> with 842 (3.53%). Length distributions differ noticeably between classes. Human answers average 148.0 words (median 94.0, 95th percentile 446.0, maximum 7,904 words; mean 774.1 characters), showing a wide range from one-line replies to long explanations. ChatGPT answers cluster tightly around a medium-length template, averaging 178.0 words (median 177.0, 95th percentile 275.0, maximum 639 words; mean 1,035.8 characters).
+  </p>
+
+  <figure>
+    <img src="figures/eda_class_and_source.png" alt="Class counts and question distribution by source" style="max-height: 58mm;">
+    <figcaption>Figure 1: Balanced class distribution (23,865 answers per class) and question counts across the five HC3 sources.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="figures/eda_text_lengths.png" alt="Word and character count distributions by class" style="max-height: 58mm;">
+    <figcaption>Figure 2: Word count (clipped at 600) and character count (clipped at 3,500) histograms comparing human and AI answers.</figcaption>
+  </figure>
+
+  <p>
+    Inspection of the eligible questions revealed repeated questions and reused answers across rows. To prevent data leakage, a Union-Find grouping step merged any rows sharing an identical lowercased, whitespace-normalized question, human answer, or ChatGPT answer, producing 22,205 independent groups. These groups were split with <code>SEED = 42</code> and stratified by dominant source into 70% training, 10% validation, and 20% testing (saved in <code>data/processed/split_ids.json</code>). Leakage assertions confirmed zero overlap of question IDs, normalized questions, or normalized answers across splits.
+  </p>
+
+  <div class="table-caption">Table 1: Duplicate-aware, source-stratified 70/10/20 split summary (SEED = 42).</div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Split</th>
+        <th class="num">Questions</th>
+        <th class="num">Share (%)</th>
+        <th class="num">Labeled Texts</th>
+        <th class="num">reddit_eli5 (%)</th>
+        <th class="num">finance (%)</th>
+        <th class="num">medicine (%)</th>
+        <th class="num">open_qa (%)</th>
+        <th class="num">wiki_csai (%)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Train</td>
+        <td class="num">16,713</td>
+        <td class="num">70.03%</td>
+        <td class="num">33,426</td>
+        <td class="num">69.75%</td>
+        <td class="num">16.50%</td>
+        <td class="num">5.25%</td>
+        <td class="num">4.99%</td>
+        <td class="num">3.51%</td>
+      </tr>
+      <tr>
+        <td>Validation</td>
+        <td class="num">2,386</td>
+        <td class="num">10.00%</td>
+        <td class="num">4,772</td>
+        <td class="num">69.99%</td>
+        <td class="num">16.39%</td>
+        <td class="num">5.11%</td>
+        <td class="num">4.95%</td>
+        <td class="num">3.56%</td>
+      </tr>
+      <tr>
+        <td>Test</td>
+        <td class="num">4,766</td>
+        <td class="num">19.97%</td>
+        <td class="num">9,532</td>
+        <td class="num">69.85%</td>
+        <td class="num">16.47%</td>
+        <td class="num">5.16%</td>
+        <td class="num">4.93%</td>
+        <td class="num">3.59%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>1.2 Raw vs. Preprocessed Pipeline and Vocabularies</h3>
+  <p>
+    Every split was saved in Parquet format with two text columns: <code>raw_text</code> (original text) and <code>preprocessed_text</code> (lowercased, non-alphanumeric characters removed via regex, English stopwords removed, and lemmatized using NLTK <code>WordNetLemmatizer</code>). One non-English ChatGPT answer in the training set became empty after ASCII alphanumeric filtering and is mapped safely to <code>&lt;UNK&gt;</code> during recurrent encoding. For the scratch RNN and LSTM models, separate vocabularies (<code>vocab_raw.json</code> and <code>vocab_preprocessed.json</code>) were built exclusively from <code>train.parquet</code> using minimum token frequency 2 and maximum size 30,000 (including <code>&lt;PAD&gt;=0</code> and <code>&lt;UNK&gt;=1</code>). Raw tokenization (<code>\w+|[^\w\s]</code>) preserves punctuation tokens and case, yielding a validation out-of-vocabulary (OOV) rate of 1.54%; whitespace tokenization on preprocessed text yields a validation OOV rate of 1.74%.
+  </p>
+
+  <!-- ==================== SECTION 2 ==================== -->
+  <h2>2. Model Architectures and Training Setup</h2>
+  <p>
+    All four architectures were trained on Google Colab Tesla T4 GPU (CUDA) with <code>SEED = 42</code>, binary cross-entropy with logits loss (<code>BCEWithLogitsLoss</code>), the Adam optimizer, gradient norm clipping at 1.0, and maximum sequence length 256. At inference, sigmoid probabilities are thresholded at 0.5. Checkpoints were saved after every epoch, and the best checkpoint per run was selected solely on validation accuracy.
+  </p>
+
+  <h3>2.1 Scratch Recurrent Models (RNN and LSTM)</h3>
+  <p>
+    Both recurrent classifiers were built from scratch using a trainable <code>nn.Embedding(30000, 128, padding_idx=0)</code> layer, input embedding dropout, a 2-layer recurrent stack (<code>nn.RNN</code> or <code>nn.LSTM</code> with <code>hidden_dim=128</code>), output dropout, and a linear head mapping the final layer's last non-padding hidden state <code>h_n[-1]</code> to 1 logit. Sequences were packed with <code>pack_padded_sequence(..., enforce_sorted=False)</code> so padding tokens never alter the final hidden state. RNN contains 3,906,177 parameters and LSTM contains 4,104,321 parameters. Both were trained for 8 epochs with batch size 128.
+  </p>
+
+  <h3>2.2 Pretrained Transformers (BERT and RoBERTa)</h3>
+  <p>
+    We used <code>bert-base-uncased</code> (110.05M total parameters) and <code>roberta-base</code> (125.21M total parameters) with their pretrained WordPiece/BPE tokenizers, dynamic per-batch padding, truncation at 256 tokens, and attention masks. Each model extracts the 768-dimensional first-token representation (<code>last_hidden_state[:, 0, :]</code>) and passes it into a binary classification head. Two heads were evaluated:
+  </p>
+  <ul>
+    <li><strong>Required head:</strong> <code>768 &rarr; 512 &rarr; 256 &rarr; 128 &rarr; 64 &rarr; 1</code> with ReLU activations and Dropout after each hidden layer (566,273 parameters).</li>
+    <li><strong>Alternative simple head:</strong> <code>768 &rarr; 128 &rarr; 1</code> with a single ReLU and Dropout layer (98,561 parameters).</li>
+  </ul>
+  <p>
+    <strong>Why compare frozen vs. fine-tuning the last 2 encoder layers:</strong> Freezing all encoder weights trains only the 566,273-parameter head, testing whether general pretrained features already separate human and AI text at low computational cost (~212&ndash;215 s for 3 epochs). Unfreezing the last two transformer blocks (<code>encoder.encoder.layer[-2:]</code>, raising trainable parameters to 14,742,017) lets high-level contextual representations adapt to stylistic and discourse markers specific to ChatGPT without the memory cost and overfitting risk of full-model fine-tuning (~278 s for 3 epochs). Transformer runs used <code>torch.amp</code> FP16 mixed precision with batch size 32 for 3 epochs; per-epoch checkpoints were staged locally in <code>/content/tmp_ckpts</code> and only the best trainable state dictionary per run was saved to Google Drive.
+  </p>
+
+  <div class="table-caption">Table 2: Model architectures and training hyperparameters.</div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Architecture</th>
+        <th class="nowrap">Base / Init</th>
+        <th class="num">Total Params</th>
+        <th class="num">Trainable Params</th>
+        <th class="num">Max Len</th>
+        <th class="num">Batch</th>
+        <th class="num">Epochs</th>
+        <th class="nowrap">Precision</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="nowrap">RNN</td>
+        <td class="nowrap">From scratch (2-layer)</td>
+        <td class="num">3,906,177</td>
+        <td class="num">3,906,177</td>
+        <td class="num">256</td>
+        <td class="num">128</td>
+        <td class="num">8</td>
+        <td class="nowrap">FP32</td>
+      </tr>
+      <tr>
+        <td class="nowrap">LSTM</td>
+        <td class="nowrap">From scratch (2-layer)</td>
+        <td class="num">4,104,321</td>
+        <td class="num">4,104,321</td>
+        <td class="num">256</td>
+        <td class="num">128</td>
+        <td class="num">8</td>
+        <td class="nowrap">FP32</td>
+      </tr>
+      <tr>
+        <td class="nowrap">BERT (Frozen / Last-2)</td>
+        <td class="nowrap"><code>bert-base-uncased</code></td>
+        <td class="num">110,048,513</td>
+        <td class="num">566,273 / 14,742,017</td>
+        <td class="num">256</td>
+        <td class="num">32</td>
+        <td class="num">3</td>
+        <td class="nowrap">AMP FP16</td>
+      </tr>
+      <tr>
+        <td class="nowrap">RoBERTa (Frozen / Last-2)</td>
+        <td class="nowrap"><code>roberta-base</code></td>
+        <td class="num">125,211,905</td>
+        <td class="num">566,273 / 14,742,017</td>
+        <td class="num">256</td>
+        <td class="num">32</td>
+        <td class="num">3</td>
+        <td class="nowrap">AMP FP16</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== SECTION 3 ==================== -->
+  <h2>3. Hyperparameter Tuning and Validation Experiments</h2>
+  <p>
+    All 26 controlled runs (12 recurrent, 14 transformer) were tuned and selected strictly on the validation set (4,772 samples). Table 3 and Table 4 report exact configurations, best epochs, best validation accuracies, and training times recorded in <code>logs/rnn_lstm_logs.json</code> and <code>logs/transformer_logs.json</code>.
+  </p>
+
+  <h3>3.1 RNN and LSTM Validation Results</h3>
+  <div class="table-caption">Table 3: Validation results for all 12 RNN and LSTM runs (bold rows selected for test evaluation).</div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Run Name</th>
+        <th>Model</th>
+        <th>Variant</th>
+        <th class="num">LR</th>
+        <th class="num">Dropout</th>
+        <th class="num">Best Epoch</th>
+        <th class="num">Best Val Acc</th>
+        <th class="num">Train Time (s)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="selected-row">
+        <td>rnn_raw_lr1e-3_do0.2 (selected)</td>
+        <td>RNN</td>
+        <td>raw</td>
+        <td class="num">1e-3</td>
+        <td class="num">0.2</td>
+        <td class="num">6</td>
+        <td class="num">0.9346</td>
+        <td class="num">86.51</td>
+      </tr>
+      <tr>
+        <td>rnn_raw_lr5e-4_do0.2</td>
+        <td>RNN</td>
+        <td>raw</td>
+        <td class="num">5e-4</td>
+        <td class="num">0.2</td>
+        <td class="num">7</td>
+        <td class="num">0.9283</td>
+        <td class="num">81.54</td>
+      </tr>
+      <tr>
+        <td>rnn_raw_lr2e-4_do0.2</td>
+        <td>RNN</td>
+        <td>raw</td>
+        <td class="num">2e-4</td>
+        <td class="num">0.2</td>
+        <td class="num">8</td>
+        <td class="num">0.8950</td>
+        <td class="num">81.69</td>
+      </tr>
+      <tr>
+        <td>rnn_raw_lr1e-3_do0.5</td>
+        <td>RNN</td>
+        <td>raw</td>
+        <td class="num">1e-3</td>
+        <td class="num">0.5</td>
+        <td class="num">6</td>
+        <td class="num">0.8923</td>
+        <td class="num">84.51</td>
+      </tr>
+      <tr class="selected-row">
+        <td>rnn_prep_lr1e-3_do0.2 (selected)</td>
+        <td>RNN</td>
+        <td>preprocessed</td>
+        <td class="num">1e-3</td>
+        <td class="num">0.2</td>
+        <td class="num">8</td>
+        <td class="num">0.9202</td>
+        <td class="num">84.86</td>
+      </tr>
+      <tr>
+        <td>rnn_prep_lr5e-4_do0.2</td>
+        <td>RNN</td>
+        <td>preprocessed</td>
+        <td class="num">5e-4</td>
+        <td class="num">0.2</td>
+        <td class="num">7</td>
+        <td class="num">0.9057</td>
+        <td class="num">85.60</td>
+      </tr>
+      <tr class="selected-row">
+        <td>lstm_raw_lr1e-3_do0.2 (selected)</td>
+        <td>LSTM</td>
+        <td>raw</td>
+        <td class="num">1e-3</td>
+        <td class="num">0.2</td>
+        <td class="num">8</td>
+        <td class="num">0.9801</td>
+        <td class="num">95.67</td>
+      </tr>
+      <tr>
+        <td>lstm_raw_lr5e-4_do0.2</td>
+        <td>LSTM</td>
+        <td>raw</td>
+        <td class="num">5e-4</td>
+        <td class="num">0.2</td>
+        <td class="num">7</td>
+        <td class="num">0.9696</td>
+        <td class="num">94.88</td>
+      </tr>
+      <tr>
+        <td>lstm_raw_lr2e-4_do0.2</td>
+        <td>LSTM</td>
+        <td>raw</td>
+        <td class="num">2e-4</td>
+        <td class="num">0.2</td>
+        <td class="num">5</td>
+        <td class="num">0.9648</td>
+        <td class="num">94.37</td>
+      </tr>
+      <tr>
+        <td>lstm_raw_lr1e-3_do0.5</td>
+        <td>LSTM</td>
+        <td>raw</td>
+        <td class="num">1e-3</td>
+        <td class="num">0.5</td>
+        <td class="num">6</td>
+        <td class="num">0.9415</td>
+        <td class="num">94.30</td>
+      </tr>
+      <tr class="selected-row">
+        <td>lstm_prep_lr1e-3_do0.2 (selected)</td>
+        <td>LSTM</td>
+        <td>preprocessed</td>
+        <td class="num">1e-3</td>
+        <td class="num">0.2</td>
+        <td class="num">6</td>
+        <td class="num">0.9466</td>
+        <td class="num">93.00</td>
+      </tr>
+      <tr>
+        <td>lstm_prep_lr5e-4_do0.2</td>
+        <td>LSTM</td>
+        <td>preprocessed</td>
+        <td class="num">5e-4</td>
+        <td class="num">0.2</td>
+        <td class="num">6</td>
+        <td class="num">0.9428</td>
+        <td class="num">92.74</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    For both scratch models, <code>lr=1e-3</code> with <code>dropout=0.2</code> achieved the highest validation accuracy. Increasing dropout to 0.5 hurt both architectures (RNN dropped from 0.9346 to 0.8923; LSTM dropped from 0.9801 to 0.9415) because heavy dropout slows sequence-level feature learning when training embeddings from scratch over 8 epochs. LSTM outperformed RNN by 4.55 percentage points on raw text, showing the benefit of gated cell memory over long 256-token passages.
+  </p>
+
+  <figure>
+    <img src="figures/rnn_lstm_curves.png" alt="RNN and LSTM training and validation curves" style="max-height: 82mm;">
+    <figcaption>Figure 3: Training and validation loss/accuracy curves for the selected RNN and LSTM models on raw and preprocessed text.</figcaption>
+  </figure>
+
+  <h3>3.2 BERT and RoBERTa Validation Results</h3>
+  <div class="table-caption">Table 4: Validation results for all 14 BERT and RoBERTa runs (bold rows selected for test evaluation).</div>
+  <table class="data-table" style="font-size: 8.1pt;">
+    <thead>
+      <tr>
+        <th>Run Name</th>
+        <th class="nowrap">Model</th>
+        <th class="nowrap">Variant</th>
+        <th class="nowrap">Encoder</th>
+        <th class="nowrap">Head</th>
+        <th class="num">LR</th>
+        <th class="num">Dropout</th>
+        <th class="num">Ep</th>
+        <th class="num">Val Acc</th>
+        <th class="num">Time (s)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>bert_raw_frozen_req_lr1e-3_do0.2</td>
+        <td>BERT</td>
+        <td>raw</td>
+        <td>frozen</td>
+        <td>required</td>
+        <td class="num">1e-3</td>
+        <td class="num">0.2</td>
+        <td class="num">2</td>
+        <td class="num">0.9497</td>
+        <td class="num">212.18</td>
+      </tr>
+      <tr>
+        <td>bert_raw_last2_req_lr5e-5_do0.2</td>
+        <td>BERT</td>
+        <td>raw</td>
+        <td>last2</td>
+        <td>required</td>
+        <td class="num">5e-5</td>
+        <td class="num">0.2</td>
+        <td class="num">2</td>
+        <td class="num">0.9881</td>
+        <td class="num">278.40</td>
+      </tr>
+      <tr>
+        <td>bert_raw_last2_req_lr2e-5_do0.2</td>
+        <td>BERT</td>
+        <td>raw</td>
+        <td>last2</td>
+        <td>required</td>
+        <td class="num">2e-5</td>
+        <td class="num">0.2</td>
+        <td class="num">2</td>
+        <td class="num">0.9870</td>
+        <td class="num">278.37</td>
+      </tr>
+      <tr>
+        <td>bert_raw_last2_req_lr1e-4_do0.2</td>
+        <td>BERT</td>
+        <td>raw</td>
+        <td>last2</td>
+        <td>required</td>
+        <td class="num">1e-4</td>
+        <td class="num">0.2</td>
+        <td class="num">3</td>
+        <td class="num">0.9922</td>
+        <td class="num">278.39</td>
+      </tr>
+      <tr class="selected-row">
+        <td>bert_raw_last2_req_lr5e-5_do0.5 (selected)</td>
+        <td>BERT</td>
+        <td>raw</td>
+        <td>last2</td>
+        <td>required</td>
+        <td class="num">5e-5</td>
+        <td class="num">0.5</td>
+        <td class="num">3</td>
+        <td class="num">0.9931</td>
+        <td class="num">278.48</td>
+      </tr>
+      <tr>
+        <td>bert_raw_last2_simple_lr5e-5_do0.2</td>
+        <td>BERT</td>
+        <td>raw</td>
+        <td>last2</td>
+        <td>simple</td>
+        <td class="num">5e-5</td>
+        <td class="num">0.2</td>
+        <td class="num">3</td>
+        <td class="num">0.9820</td>
+        <td class="num">278.42</td>
+      </tr>
+      <tr class="selected-row">
+        <td>bert_prep_last2_req_lr5e-5_do0.2 (selected)</td>
+        <td>BERT</td>
+        <td>preprocessed</td>
+        <td>last2</td>
+        <td>required</td>
+        <td class="num">5e-5</td>
+        <td class="num">0.2</td>
+        <td class="num">3</td>
+        <td class="num">0.9705</td>
+        <td class="num">249.35</td>
+      </tr>
+      <tr>
+        <td>roberta_raw_frozen_req_lr1e-3_do0.2</td>
+        <td>RoBERTa</td>
+        <td>raw</td>
+        <td>frozen</td>
+        <td>required</td>
+        <td class="num">1e-3</td>
+        <td class="num">0.2</td>
+        <td class="num">3</td>
+        <td class="num">0.9925</td>
+        <td class="num">214.98</td>
+      </tr>
+      <tr>
+        <td>roberta_raw_last2_req_lr5e-5_do0.2</td>
+        <td>RoBERTa</td>
+        <td>raw</td>
+        <td>last2</td>
+        <td>required</td>
+        <td class="num">5e-5</td>
+        <td class="num">0.2</td>
+        <td class="num">2</td>
+        <td class="num">0.9973</td>
+        <td class="num">278.25</td>
+      </tr>
+      <tr>
+        <td>roberta_raw_last2_req_lr2e-5_do0.2</td>
+        <td>RoBERTa</td>
+        <td>raw</td>
+        <td>last2</td>
+        <td>required</td>
+        <td class="num">2e-5</td>
+        <td class="num">0.2</td>
+        <td class="num">1</td>
+        <td class="num">0.9939</td>
+        <td class="num">277.94</td>
+      </tr>
+      <tr>
+        <td>roberta_raw_last2_req_lr1e-4_do0.2</td>
+        <td>RoBERTa</td>
+        <td>raw</td>
+        <td>last2</td>
+        <td>required</td>
+        <td class="num">1e-4</td>
+        <td class="num">0.2</td>
+        <td class="num">3</td>
+        <td class="num">0.9941</td>
+        <td class="num">278.15</td>
+      </tr>
+      <tr class="selected-row">
+        <td>roberta_raw_last2_req_lr5e-5_do0.5 (selected)</td>
+        <td>RoBERTa</td>
+        <td>raw</td>
+        <td>last2</td>
+        <td>required</td>
+        <td class="num">5e-5</td>
+        <td class="num">0.5</td>
+        <td class="num">2</td>
+        <td class="num">0.9977</td>
+        <td class="num">277.98</td>
+      </tr>
+      <tr>
+        <td>roberta_raw_last2_simple_lr5e-5_do0.2</td>
+        <td>RoBERTa</td>
+        <td>raw</td>
+        <td>last2</td>
+        <td>simple</td>
+        <td class="num">5e-5</td>
+        <td class="num">0.2</td>
+        <td class="num">1</td>
+        <td class="num">0.9964</td>
+        <td class="num">277.98</td>
+      </tr>
+      <tr class="selected-row">
+        <td>roberta_prep_last2_req_lr5e-5_do0.2 (selected)</td>
+        <td>RoBERTa</td>
+        <td>preprocessed</td>
+        <td>last2</td>
+        <td>required</td>
+        <td class="num">5e-5</td>
+        <td class="num">0.2</td>
+        <td class="num">1</td>
+        <td class="num">0.9767</td>
+        <td class="num">248.81</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    Fine-tuning the last 2 encoder layers consistently beat frozen training: BERT improved from 0.9497 to 0.9881 (+3.84%) and RoBERTa improved from 0.9925 to 0.9973 (+0.48%) at <code>dropout=0.2</code>, <code>lr=5e-5</code>. Unlike the scratch recurrent models, increasing dropout from 0.2 to 0.5 in the 5-layer transformer head slightly improved validation accuracy for both BERT (0.9881 &rarr; 0.9931) and RoBERTa (0.9973 &rarr; 0.9977) by regularizing the dense classifier against memorizing training phrasing. Comparing classifier heads at <code>lr=5e-5</code>, the required 5-layer head slightly outperformed the simpler <code>768 &rarr; 128 &rarr; 1</code> head on both BERT (0.9881 vs. 0.9820) and RoBERTa (0.9973 vs. 0.9964).
+  </p>
+
+  <figure>
+    <img src="figures/transformer_curves.png" alt="BERT and RoBERTa training and validation curves" style="max-height: 78mm;">
+    <figcaption>Figure 4: Training and validation loss/accuracy for the selected BERT and RoBERTa runs on raw and preprocessed text.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="figures/best_val_acc_vs_lr.png" alt="Best validation accuracy vs learning rate" style="max-height: 55mm;">
+    <figcaption>Figure 5: Best validation accuracy versus learning rate for RNN/LSTM (left) and fine-tuned BERT/RoBERTa (right) on raw text.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="figures/transformer_comparisons.png" alt="Transformer ablation comparisons" style="max-height: 50mm;">
+    <figcaption>Figure 6: Validation accuracy ablations on raw text: Frozen vs. Last-2 fine-tuning, Required vs. Simple head, and Dropout 0.2 vs. 0.5.</figcaption>
+  </figure>
+
+  <!-- ==================== SECTION 4 ==================== -->
+  <h2>4. Test Set Evaluation and Model Comparison</h2>
+  <p>
+    After all hyperparameters and checkpoints were finalized on validation data, the 8 selected checkpoints (4 models &times; 2 text variants) were evaluated once on the untouched test split (9,532 answers: 4,766 human, 4,766 AI; positive class = AI = 1, threshold = 0.5). Table 5 summarizes all test metrics and GPU inference timings.
+  </p>
+
+  <div class="table-caption">Table 5: Untouched test-set evaluation across all 8 best configurations (9,532 samples, threshold = 0.5).</div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th>Variant</th>
+        <th class="num">Accuracy</th>
+        <th class="num">Precision</th>
+        <th class="num">Recall</th>
+        <th class="num">Specificity</th>
+        <th class="num">F1-score</th>
+        <th class="num">Inf. Time (s)</th>
+        <th class="num">ms / sample</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>RNN</td>
+        <td>raw</td>
+        <td class="num">0.9301</td>
+        <td class="num">0.9395</td>
+        <td class="num">0.9194</td>
+        <td class="num">0.9408</td>
+        <td class="num">0.9294</td>
+        <td class="num">1.58</td>
+        <td class="num">0.166</td>
+      </tr>
+      <tr>
+        <td>RNN</td>
+        <td>preprocessed</td>
+        <td class="num">0.9150</td>
+        <td class="num">0.9004</td>
+        <td class="num">0.9333</td>
+        <td class="num">0.8968</td>
+        <td class="num">0.9165</td>
+        <td class="num">0.79</td>
+        <td class="num">0.083</td>
+      </tr>
+      <tr>
+        <td>LSTM</td>
+        <td>raw</td>
+        <td class="num">0.9822</td>
+        <td class="num">0.9750</td>
+        <td class="num">0.9897</td>
+        <td class="num">0.9746</td>
+        <td class="num">0.9823</td>
+        <td class="num">0.88</td>
+        <td class="num">0.093</td>
+      </tr>
+      <tr>
+        <td>LSTM</td>
+        <td>preprocessed</td>
+        <td class="num">0.9520</td>
+        <td class="num">0.9550</td>
+        <td class="num">0.9486</td>
+        <td class="num">0.9553</td>
+        <td class="num">0.9518</td>
+        <td class="num">0.80</td>
+        <td class="num">0.084</td>
+      </tr>
+      <tr>
+        <td>BERT</td>
+        <td>raw</td>
+        <td class="num">0.9935</td>
+        <td class="num">0.9886</td>
+        <td class="num">0.9985</td>
+        <td class="num">0.9885</td>
+        <td class="num">0.9935</td>
+        <td class="num">18.67</td>
+        <td class="num">1.959</td>
+      </tr>
+      <tr>
+        <td>BERT</td>
+        <td>preprocessed</td>
+        <td class="num">0.9714</td>
+        <td class="num">0.9499</td>
+        <td class="num">0.9952</td>
+        <td class="num">0.9475</td>
+        <td class="num">0.9720</td>
+        <td class="num">17.36</td>
+        <td class="num">1.821</td>
+      </tr>
+      <tr class="selected-row">
+        <td>RoBERTa</td>
+        <td>raw</td>
+        <td class="num">0.9992</td>
+        <td class="num">0.9985</td>
+        <td class="num">0.9998</td>
+        <td class="num">0.9985</td>
+        <td class="num">0.9992</td>
+        <td class="num">18.20</td>
+        <td class="num">1.910</td>
+      </tr>
+      <tr>
+        <td>RoBERTa</td>
+        <td>preprocessed</td>
+        <td class="num">0.9758</td>
+        <td class="num">0.9642</td>
+        <td class="num">0.9883</td>
+        <td class="num">0.9633</td>
+        <td class="num">0.9761</td>
+        <td class="num">16.96</td>
+        <td class="num">1.779</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <figure>
+    <img src="figures/test_confusion_matrices.png" alt="Confusion matrices for all 8 models" style="max-height: 76mm;">
+    <figcaption>Figure 7: Test-set confusion matrices (9,532 samples) for all four architectures on raw and preprocessed text.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="figures/test_metrics_comparison.png" alt="Test accuracy and F1-score comparison" style="max-height: 55mm;">
+    <figcaption>Figure 8: Test Accuracy and F1-score comparison showing the consistent advantage of raw text across all four models.</figcaption>
+  </figure>
+
+  <p>
+    <strong>Model family and speed-accuracy trade-offs:</strong> Across every metric, pretrained transformers outperform scratch recurrent networks on raw text, and RoBERTa outperforms BERT (99.92% vs. 99.35% accuracy; only 8 total errors out of 9,532 samples compared to BERT's 62 errors). However, transformers cost roughly 21&times; more inference time per sample: <code>RoBERTa (raw)</code> takes 18.20 s (1.910 ms/sample) versus 0.88 s (0.093 ms/sample) for <code>LSTM (raw)</code>. In high-throughput screening scenarios where 98.22% accuracy is acceptable, the 4.1M-parameter scratch LSTM provides a practical lightweight alternative to 125M-parameter transformers.
+  </p>
+
+  <!-- ==================== SECTION 5 ==================== -->
+  <h2>5. Critical Analysis and Discussion</h2>
+
+  <h3>5.1 Effect of Text Preprocessing</h3>
+  <p>
+    Lowercasing, punctuation removal, stopword filtering, and lemmatization degraded test accuracy for every architecture: RNN fell by 1.51% (0.9301 &rarr; 0.9150), LSTM by 3.02% (0.9822 &rarr; 0.9520), BERT by 2.21% (0.9935 &rarr; 0.9714), and RoBERTa by 2.34% (0.9992 &rarr; 0.9758). Notably, <code>LSTM (raw)</code> at 98.22% outperformed both <code>BERT (preprocessed)</code> (97.14%) and <code>RoBERTa (preprocessed)</code> (97.58%).
+  </p>
+  <p>
+    Two mechanisms explain this drop. First, HC3 human answers often contain informal capitalization, contractions, spaced punctuation, and Reddit formatting (such as <code>URL_0</code> links or colloquial interjections), whereas ChatGPT responses rely on uniform punctuation and connective stopwords (such as "Additionally", "However", and "It's important to note"). Stripping punctuation and stopwords erases these strong stylistic signals. Second, pretrained BERT and RoBERTa tokenizers expect natural casing (for RoBERTa), punctuation, and function words; feeding lemmatized bags of content words breaks syntactic context and pushes specificity down sharply (BERT false positives rise from 55 to 250; RoBERTa false positives rise from 7 to 175).
+  </p>
+
+  <h3>5.2 Error Analysis by Topic Source and Text Length</h3>
+  <p>
+    We analyzed the 8 errors made by the top test model, <code>RoBERTa (raw)</code> (4,765 TP, 4,759 TN, 7 FP, 1 FN). As shown in Table 6 and Figure 9, accuracy reaches 1.0000 on <code>medicine</code> and <code>reddit_eli5</code>, and 0.9994 on <code>finance</code>, where casual human phrasing contrasts cleanly with ChatGPT explanations. Errors concentrate in encyclopedic domains (<code>open_qa</code> 0.9936, <code>wiki_csai</code> 0.9883) and short answers under 50 words (0.9977 accuracy, 0.9670 F1).
+  </p>
+
+  <div class="table-caption">Table 6: Error analysis of RoBERTa (raw) by HC3 source (left) and word-count bucket (right).</div>
+  <div class="two-col-tables">
+    <div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th class="num">Count</th>
+            <th class="num">Accuracy</th>
+            <th class="num">F1-score</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>medicine</td><td class="num">492</td><td class="num">1.0000</td><td class="num">1.0000</td></tr>
+          <tr><td>reddit_eli5</td><td class="num">6,658</td><td class="num">1.0000</td><td class="num">1.0000</td></tr>
+          <tr><td>finance</td><td class="num">1,570</td><td class="num">0.9994</td><td class="num">0.9994</td></tr>
+          <tr><td>open_qa</td><td class="num">470</td><td class="num">0.9936</td><td class="num">0.9937</td></tr>
+          <tr><td>wiki_csai</td><td class="num">342</td><td class="num">0.9883</td><td class="num">0.9884</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Word Bucket</th>
+            <th class="num">Count</th>
+            <th class="num">Accuracy</th>
+            <th class="num">F1-score</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>&lt;50</td><td class="num">1,321</td><td class="num">0.9977</td><td class="num">0.9670</td></tr>
+          <tr><td>50&ndash;150</td><td class="num">3,447</td><td class="num">0.9991</td><td class="num">0.9990</td></tr>
+          <tr><td>150&ndash;300</td><td class="num">4,107</td><td class="num">0.9998</td><td class="num">0.9998</td></tr>
+          <tr><td>&gt;300</td><td class="num">657</td><td class="num">0.9985</td><td class="num">0.9955</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <figure>
+    <img src="figures/error_analysis_by_source_and_length.png" alt="Error analysis by source and word count" style="max-height: 54mm;">
+    <figcaption>Figure 9: Test accuracy of RoBERTa (raw) broken down by HC3 source (left) and answer word count bucket (right).</figcaption>
+  </figure>
+
+  <p>Representative errors from Notebook 04 clarify why mistakes occur:</p>
+  <ul class="quote-list">
+    <li><strong>False Positives (human text flagged as AI, 7 total):</strong> Encyclopedic, neutral human prose closely matches ChatGPT's expository register. Examples include <code>wiki_csai</code> (359 words, prob=1.0000): <em>"Face ID is a facial recognition system designed and developed by Apple Inc. for the iPhone and iPad Pro..."</em>, <code>wiki_csai</code> (125 words, prob=0.9997): <em>"The field-effect transistor (FET) is a type of transistor..."</em>, and <code>open_qa</code> (55 words, prob=0.9999): <em>"The Moon is thought to have formed nearly 4.5 billion years ago..."</em>.</li>
+    <li><strong>False Negative (AI text missed as human, 1 total):</strong> A 13-word <code>finance</code> entry (prob=0.0000): <em>"Where can I open a Bank Account in Canadian dollars in the US"</em>, which is a noisy dataset sample where the stored ChatGPT field echoed a short question rather than a full AI answer.</li>
+  </ul>
+
+  <h3>5.3 Generalization Limits and Ethical Considerations</h3>
+  <p>
+    Achieving 99.92% test accuracy on HC3 does not imply reliable real-world AI detection. HC3 reflects early GPT-3.5 ChatGPT outputs paired against older Reddit, Wikipedia, and QA corpora; models trained on this distribution tend to learn HC3-specific formatting, tone, and length artifacts. Newer LLMs (GPT-4+, Claude, Gemini), prompt-engineered personas, human-edited drafts, and paraphrased outputs shift away from GPT-3.5 patterns. This gap appeared directly in the Notebook 04 inference demo: when tested on a short, newly written 2-sentence AI-style finance paragraph, all four raw models predicted Human with very low AI probability (RNN: 0.0116, LSTM: 0.0216, BERT: 0.0200, RoBERTa: 0.0000).
+  </p>
+  <p>
+    For this reason, detector outputs must be treated strictly as statistical signals conditioned on the training corpus rather than proof of authorship. Relying on automated classifier probabilities alone to penalize students or writers risks false accusations against non-native or formal encyclopedic writers.
+  </p>
+
+  <!-- ==================== SECTION 6 ==================== -->
+  <h2>6. Inference Demo and Reproducibility</h2>
+  <p>
+    Notebook 04 defines <code>predict_text(text, model_type, variant, threshold=0.5)</code>, which applies <code>preprocess_text</code> when <code>variant="preprocessed"</code>, loads and caches the saved checkpoint alongside its matching vocabulary or HuggingFace tokenizer, computes <code>sigmoid(logit)</code>, and returns <code>(predicted_class, ai_probability)</code> with an explicit authorship disclaimer. Table 7 records the Notebook 04 demo outputs on two custom test strings.
+  </p>
+
+  <div class="table-caption">Table 7: Single-text inference demo probabilities (raw models, threshold = 0.5).</div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Sample Input</th>
+        <th class="num">RNN (raw)</th>
+        <th class="num">LSTM (raw)</th>
+        <th class="num">BERT (raw)</th>
+        <th class="num">RoBERTa (raw)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Human-style sample (casual personal savings note)</td>
+        <td class="num">Human (0.0206)</td>
+        <td class="num">Human (0.0002)</td>
+        <td class="num">Human (0.0000)</td>
+        <td class="num">Human (0.0000)</td>
+      </tr>
+      <tr>
+        <td>AI-style sample (short 2-sentence index fund definition)</td>
+        <td class="num">Human (0.0116)</td>
+        <td class="num">Human (0.0216)</td>
+        <td class="num">Human (0.0200)</td>
+        <td class="num">Human (0.0000)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    <strong>Reproducing the project:</strong> Install dependencies from <code>requirements.txt</code> (PyTorch, Transformers, Pandas, NumPy, scikit-learn, Matplotlib, NLTK, PyArrow, Jupyter, tqdm). Shared helper functions, dataset/collation utilities, and model classes live in <code>notebooks/utils.py</code>, and the four notebooks should be run in order from inside <code>notebooks/</code>: <code>01_data_prep.ipynb</code> (CPU), <code>02_rnn_lstm.ipynb</code> (T4 GPU), <code>03_bert_roberta.ipynb</code> (T4 GPU), and <code>04_evaluation_inference.ipynb</code> (T4 GPU). Each notebook auto-detects Google Colab or local execution, fixes <code>SEED = 42</code>, and skips completed runs whose log entry and best checkpoint already exist.
+  </p>
+  <p>
+    <strong>Saved Checkpoints &amp; Dataset:</strong> All trained <code>.pt</code> checkpoints and dataset files (<code>data/hc3_all.jsonl</code> and processed <code>.parquet</code> splits) are archived on Google Drive at <a href="https://drive.google.com/drive/folders/12zcXGszYAB2t9n2J0QwrVYiXYPVWcDCs?usp=drive_link" style="color: #1b365d; word-break: break-all;">https://drive.google.com/drive/folders/12zcXGszYAB2t9n2J0QwrVYiXYPVWcDCs?usp=drive_link</a>.
+  </p>
+
+</body>
+</html>

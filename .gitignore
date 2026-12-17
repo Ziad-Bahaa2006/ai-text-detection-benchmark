@@ -1,0 +1,18 @@
+# Python & Jupyter caches
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Editor & OS files
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Large binary/data files (hosted on Google Drive)
+checkpoints/*.pt
+data/hc3_all.jsonl
+data/processed/*.parquet
+
+# Local assignment specification PDF
+DL_Final_Project_2.pdf
